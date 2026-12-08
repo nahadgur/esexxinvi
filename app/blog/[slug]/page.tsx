@@ -19,7 +19,8 @@ export function generateStaticParams() {
   return getAllBlogSlugs().map(slug => ({ slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const post = getBlogPostBySlug(params.slug);
   if (!post) return {};
   const canonical = `${siteConfig.url}/blog/${params.slug}/`;
@@ -39,7 +40,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
+export default async function Page({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const post = getBlogPostBySlug(params.slug);
   if (!post || post.draft) notFound();
 

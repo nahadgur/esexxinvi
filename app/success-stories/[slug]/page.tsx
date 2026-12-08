@@ -10,13 +10,14 @@ import { getActiveStories, getStoryBySlug, getRelatedStories } from '@/data/stor
 import { PatientStoryCard } from '@/components/trust/PatientStoryCard';
 import { ShieldCheck, ArrowLeft } from 'lucide-react';
 
-interface PageParams { params: { slug: string } }
+interface PageParams { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
   return getActiveStories().map(s => ({ slug: s.slug }));
 }
 
-export function generateMetadata({ params }: PageParams): Metadata {
+export async function generateMetadata({ params: paramsPromise }: PageParams): Promise<Metadata> {
+  const params = await paramsPromise;
   const story = getStoryBySlug(params.slug);
   if (!story) return {};
   const title       = `${story.headline}, ${story.treatmentLabel} in ${story.patientTown}`;
@@ -38,7 +39,8 @@ export function generateMetadata({ params }: PageParams): Metadata {
   };
 }
 
-export default function StoryPage({ params }: PageParams) {
+export default async function StoryPage({ params: paramsPromise }: PageParams) {
+  const params = await paramsPromise;
   const story = getStoryBySlug(params.slug);
   if (!story) notFound();
 

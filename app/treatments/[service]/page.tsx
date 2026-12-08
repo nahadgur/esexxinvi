@@ -13,7 +13,8 @@ export function generateStaticParams() {
   return getAllServiceSlugs().map(service => ({ service }));
 }
 
-export function generateMetadata({ params }: { params: { service: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ service: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const service = getServiceBySlug(params.service);
   if (!service) return {};
   const canonical = `${siteConfig.url}/treatments/${params.service}/`;
@@ -32,7 +33,8 @@ export function generateMetadata({ params }: { params: { service: string } }): M
   };
 }
 
-export default function TreatmentPage({ params }: { params: { service: string } }) {
+export default async function TreatmentPage({ params: paramsPromise }: { params: Promise<{ service: string }> }) {
+  const params = await paramsPromise;
   const service = getServiceBySlug(params.service);
   if (!service) notFound();
 

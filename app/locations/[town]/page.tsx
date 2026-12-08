@@ -11,11 +11,10 @@ export function generateStaticParams() {
   return LOCATIONS.map(l => ({ town: l.slug }));
 }
 
-export function generateMetadata({
-  params,
-}: {
-  params: { town: string };
-}): Metadata {
+export async function generateMetadata({ params: paramsPromise }: {
+  params: Promise<{ town: string }>;
+}): Promise<Metadata> {
+  const params = await paramsPromise;
   const loc = getCityBySlug(params.town);
   if (!loc) return {};
 
@@ -42,7 +41,8 @@ export function generateMetadata({
   };
 }
 
-export default function TownPage({ params }: { params: { town: string } }) {
+export default async function TownPage({ params: paramsPromise }: { params: Promise<{ town: string }> }) {
+  const params = await paramsPromise;
   const loc = getCityBySlug(params.town);
   if (!loc) notFound();
 

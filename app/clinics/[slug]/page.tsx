@@ -11,7 +11,8 @@ export function generateStaticParams() {
   return getAllClinicSlugs().map(slug => ({ slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const clinic = getClinicBySlug(params.slug);
   if (!clinic) return {};
 
@@ -36,7 +37,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ClinicProfilePage({ params }: { params: { slug: string } }) {
+export default async function ClinicProfilePage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const clinic = getClinicBySlug(params.slug);
   if (!clinic) notFound();
 

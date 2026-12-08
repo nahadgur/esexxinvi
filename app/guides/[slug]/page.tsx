@@ -20,7 +20,8 @@ export function generateStaticParams() {
   return GUIDE_HUBS.map(h => ({ slug: h.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const hub = GUIDE_HUBS_BY_SLUG[params.slug];
   if (!hub) return {};
   const canonical = `${siteConfig.url}/guides/${params.slug}/`;
@@ -40,7 +41,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
+export default async function Page({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const hub = GUIDE_HUBS_BY_SLUG[params.slug];
   if (!hub) notFound();
 
